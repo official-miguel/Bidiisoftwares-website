@@ -295,6 +295,9 @@ function LegalModal({ kind, close }: { kind: Exclude<ModalKind, 'demo' | null>; 
 function DemoModal({ close }: { close: () => void }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  // When the form opened: the server drops submissions faster than a person
+  // could fill it in (a sign of a bot).
+  const [startedAt] = useState(() => Date.now());
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -307,6 +310,9 @@ function DemoModal({ close }: { close: () => void }) {
       name:   (form.elements.namedItem('name')   as HTMLInputElement).value,
       email:  (form.elements.namedItem('email')  as HTMLInputElement).value,
       note:   (form.elements.namedItem('note')   as HTMLTextAreaElement).value,
+      // Hidden field people never see; bots fill it in.
+      website: (form.elements.namedItem('website') as HTMLInputElement).value,
+      startedAt,
     };
 
     try {
@@ -338,15 +344,19 @@ function DemoModal({ close }: { close: () => void }) {
         <p>Tell us a little about your school. We’ll reply with a practical walkthrough, not a hard sell.</p>
         {status === 'sent' ? (
           <div className="success-box" data-testid="status-demo-sent">
-            We’ve received your request and will be in touch shortly. You can also reach us at{' '}
+            We’ve received your request and will be in touch shortly. We’ve emailed you a confirmation. You can also reach us at{' '}
             <a href="mailto:bidiisoftwares.1.ke@gmail.com">bidiisoftwares.1.ke@gmail.com</a>.
           </div>
         ) : (
           <form className="demo-form" onSubmit={submit}>
-            <label>School name<input required name="school" placeholder="e.g. Mwangaza Academy" data-testid="input-school-name" /></label>
-            <label>Your name<input required name="name" placeholder="e.g. Wanjiku Njoroge" data-testid="input-contact-name" /></label>
-            <label>Work email<input required type="email" name="email" placeholder="you@school.ac.ke" data-testid="input-contact-email" /></label>
-            <label>What would you like to understand?<textarea name="note" placeholder="Academics, fees, boarding..." data-testid="input-demo-note" /></label>
+            <label>School name<input required name="school" maxLength={120} placeholder="e.g. Mwangaza Academy" data-testid="input-school-name" /></label>
+            <label>Your name<input required name="name" maxLength={100} placeholder="e.g. Wanjiku Njoroge" data-testid="input-contact-name" /></label>
+            <label>Work email<input required type="email" name="email" maxLength={254} placeholder="you@school.ac.ke" data-testid="input-contact-email" /></label>
+            <label>What would you like to understand?<textarea name="note" maxLength={2000} placeholder="Academics, fees, boarding..." data-testid="input-demo-note" /></label>
+            {/* Spam trap: invisible to people and screen readers, filled in by bots. */}
+            <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+              <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
+            </div>
             {status === 'error' && (
               <div className="error-box" role="alert" data-testid="status-demo-error">{errorMsg}</div>
             )}
