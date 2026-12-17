@@ -112,7 +112,7 @@ export function layout(opts: { preview: string; reason: string; body: string }):
       <p style="${footer};margin-top:0">${esc(BRAND.name)} · from ${esc(BRAND.company)}<br>${esc(BRAND.address)}</p>
       <p style="${footer}">${esc(opts.reason)}</p>
       <p style="${footer}">
-        <a href="${BRAND.websiteUrl}" style="color:${c.muted};text-decoration:underline">Help</a> ·
+        <a href="${BRAND.websiteUrl}/#faq" style="color:${c.muted};text-decoration:underline">Help</a> ·
         <a href="${BRAND.websiteUrl}/?legal=privacy" style="color:${c.muted};text-decoration:underline">Privacy</a>
       </p>
     </td></tr>
